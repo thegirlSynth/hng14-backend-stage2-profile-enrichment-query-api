@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
 from database import Base, engine, get_db
 from sqlalchemy.orm import Session
 from uuid6 import uuid7
@@ -7,11 +8,16 @@ from schemas import CreateProfileRequest, ProfileResponse, ProfileSchema
 from services import get_gender_data, get_age_data, get_nationality_data, classify_age, get_top_country
 import crud_profile as profile
 from models import Profile
+from exceptions import http_exception_handler, validation_exception_handler, generic_exception_handler
 
 
-app = FastAPI(root_path="/api/profiles")
+app = FastAPI(root_path="/app1/api/profiles")
 
 Base.metadata.create_all(bind=engine)
+
+app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(Exception, generic_exception_handler)
 
 app.add_middleware(
     CORSMiddleware,
@@ -99,5 +105,5 @@ def delete_profile(id: str, db: Session = Depends(get_db)):
 
     if not existing_profile:
         raise HTTPException(status_code=404, detail="Profile not found")
-    
+
     profile.delete(db, existing_profile)
