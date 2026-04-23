@@ -1,7 +1,6 @@
 from datetime import datetime
 from typing import List
-
-from pydantic import BaseModel
+from pydantic import BaseModel, field_serializer
 
 
 class CreateProfileRequest(BaseModel):
@@ -22,9 +21,13 @@ class ProfileSchema(BaseModel):
 
 class ProfileResponse(ProfileSchema):
     gender_probability: float
-    sample_size: int
+    country_name: str
     country_probability: float
     created_at: datetime
+
+    @field_serializer("created_at")
+    def serialize_created_at(self, value: datetime) -> str:
+        return value.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     class Config:
         from_attributes = True
