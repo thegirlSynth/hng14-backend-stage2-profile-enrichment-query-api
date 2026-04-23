@@ -385,7 +385,6 @@ Access-Control-Allow-Origin: *
 
 * Redis caching for faster repeated queries
 * PostgreSQL + indexing optimizations
-* Fuzzy search for natural language queries
 * Synonym support in parser
 * Rate limiting for API calls
 * Full-text search integration
